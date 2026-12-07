@@ -1,0 +1,6 @@
+const prefix='shandu:'+self.registration.scope+':';
+const cacheName=prefix+'dcd9918010afe979';
+const files=["./art/cover-0.svg","./art/cover-1.svg","./art/cover-2.svg","./art/cover-3.svg","./assets/index-B1LKmMxK.css","./assets/index-_bilIeSA.js","./assets/library.worker-M-6FCahe.js","./icon-180.png","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys()) if(key.startsWith(prefix)&&key!==cacheName) await caches.delete(key);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const cache=await caches.open(cacheName);if(e.request.mode==='navigate'){try{const response=await fetch(e.request);if(response.ok)return response}catch{}return await cache.match('./index.html')||Response.error()}const hit=await cache.match(e.request);if(hit)return hit;if(e.request.mode==='navigate')return await cache.match('./index.html')||fetch(e.request);return fetch(e.request)})())});
